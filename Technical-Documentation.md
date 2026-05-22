@@ -1,37 +1,59 @@
 ## Installation
 
-Misinfo Dashboard is a Next.js project bootstrapped with create-next-app.
+Misinfo Dashboard is a Next.js project bootstrapped with create-next-app. Canonical setup steps also live in the [README](https://github.com/engagingnewsproject/misinfo-dashboard/blob/main/README.md).
 
 ### Getting Started
 
-Clone the [caet-saga/misinfo-dashboard](https://github.austin.utexas.edu/caet-saga/misinfo-dashboard) development GitHub repo to a directory on your local computer.
-```
-git clone https://github.austin.utexas.edu/caet-saga/misinfo-dashboard.git
-```
-
-#### Install Dependencies
+Clone [engagingnewsproject/misinfo-dashboard](https://github.com/engagingnewsproject/misinfo-dashboard) to a directory on your local computer.
 
 ```
+git clone https://github.com/engagingnewsproject/misinfo-dashboard.git
+cd misinfo-dashboard
+```
+
+#### Node and dependencies
+
+Production and CI use **Node 20.20.0** and **npm 11.15.0** (see `.nvmrc` and `package.json` `engines`). With `engine-strict=true` in `.npmrc`, use matching versions locally:
+
+```bash
+nvm install && nvm use
+npm install -g npm@11.15.0
 npm install
 ```
 
-#### Run the Development Server
+Add a root `.env` with Firebase credentials (ask the project lead).
 
-1. Start the development server.
+Install Firebase CLI if needed: [Emulator suite install](https://firebase.google.com/docs/emulator-suite/install_and_configure).
 
-npm
+#### Run the development server
 
-```
+**With emulators (recommended):**
+
+```bash
 npm run dev
 ```
 
-npm
+Opens the Firebase Emulator UI and Next.js at [http://localhost:3000](http://localhost:3000). Use that URL for the app UI during local development—not a separate Hosting emulator port, which can conflict with API key HTTP referrer rules.
 
-```
-npm run dev
+Emulator test accounts (password `devPassword`): `user@user.com`, `agency@user.com`, `admin@user.com`.
+
+**Against production Firebase:**
+
+```bash
+npm run dev:live
 ```
 
-Visit http://localhost:3000 to view your application. Use that URL only for the app UI during local development; the Firebase Hosting emulator may show another port, but that origin can be blocked by API key HTTP referrer restrictions and should not be used as your main browser entry point.
+Requires production Auth users and often an [App Check debug token](https://firebase.google.com/docs/app-check/web/debug-provider) for localhost.
+
+#### Seed emulator from production (optional)
+
+With emulators running and a gitignored service account JSON at the repo root:
+
+```bash
+npm run seed:emulator -- --limit=500 --with-settings
+```
+
+Use `--dry-run` to preview counts. After import, run **Settings → Experiment & archive → Initialize experiment fields** if reports lack `experimentId` / `archived`. Persist a snapshot: `firebase emulators:export ./emulator-data`.
 
 ### Useful Development Tools
 
@@ -61,7 +83,10 @@ This section provides an overview of the file and folder structure of the Misin 
 | [`firestore.rules`](https://firebase.google.com/docs/firestore/security/get-started) | Firebase security rules |
 | [`next.config.js`](https://nextjs.org/docs/app/api-reference/next-config-js) | Configuration file for Next.js |
 | [`package.json`](https://docs.npmjs.com/cli/v9/configuring-npm/package-json) | Project npm dependencies and scripts |
-| [`postcss.config.json`](https://nextjs.org/docs/pages/building-your-application/configuring/post-css#customizing-plugins) | PostCSS configuration |
+| [`postcss.config.js`](https://nextjs.org/docs/pages/building-your-application/configuring/post-css#customizing-plugins) | PostCSS configuration |
+| [`utils/reports-queries.js`](https://github.com/engagingnewsproject/misinfo-dashboard/blob/main/utils/reports-queries.js) | Active experiment / archive query helpers |
+| [`utils/experiment-config.js`](https://github.com/engagingnewsproject/misinfo-dashboard/blob/main/utils/experiment-config.js) | Default cohort ids and archive cutoff constants |
+| [`functions/experiment.js`](https://github.com/engagingnewsproject/misinfo-dashboard/blob/main/functions/experiment.js) | Experiment/archive Cloud Functions (re-exported from `functions/index.js`) |
 | [`tailwind.config.js`](https://tailwindcss.com/docs/configuration) | Tailwindcss configuration |
 | [`package-lock.json`](https://docs.npmjs.com/cli/v10/configuring-npm/package-lock-json) | Project npm dependency lockfile |
 
@@ -69,12 +94,14 @@ This section provides an overview of the file and folder structure of the Misin 
 
 | Files                                                             |                               |
 | ----------------------------------------------------------------- |:-----------------------------:|
-| [`/components`](https://github.austin.utexas.edu/o/tmOnCbkSzYuWj7EVbFqg/s/h5B8zKreIfyiUKOT1awO/~/changes/29/technical-documentation/components) | Next.js components folder |
-| [`/config/firebase.js`](https://firebase.google.com/docs/web/setup) | Firebase configuration folder |
-| [`/context/AuthContext.jsx`](https://firebase.google.com/docs/auth) | Firebase authentication configuration folder. |
-| [`/pages`](https://github.austin.utexas.edu/o/tmOnCbkSzYuWj7EVbFqg/s/h5B8zKreIfyiUKOT1awO/~/changes/29/technical-documentation/pages) | Pages Router |
-| [`/public`](https://nextjs.org/docs/getting-started/installation#create-the-public-folder) | Static assets to be served |
-| `/styles` | Tailwindcss global styles folder |
+| [`/components`](https://github.com/engagingnewsproject/misinfo-dashboard/tree/main/components) | React components (`admin/`, `dashboard/`, `reports/`, `modals/`, etc.) |
+| [`/config/firebase.js`](https://firebase.google.com/docs/web/setup) | Firebase client SDK initialization |
+| [`/context/AuthContext.jsx`](https://firebase.google.com/docs/auth) | Auth state and custom claims |
+| [`/pages`](https://github.com/engagingnewsproject/misinfo-dashboard/tree/main/pages) | Next.js Pages Router |
+| [`/public`](https://nextjs.org/docs/getting-started/installation#create-the-public-folder) | Static assets |
+| [`/functions`](https://github.com/engagingnewsproject/misinfo-dashboard/tree/main/functions) | Firebase Cloud Functions |
+| [`/utils`](https://github.com/engagingnewsproject/misinfo-dashboard/tree/main/utils) | Shared helpers (reports queries, experiment config) |
+| `/styles` | Global styles |
 
 ## Firebase
 
@@ -93,6 +120,29 @@ Firebase authentication on pages and components.
 | ------ | --- |
 | `config/firebase.js` | Auth entry point |
 | `context/AuthContext.jsx` | defines user authorization |
+
+### Firestore security rules (reports and experiments)
+
+Rules in `firestore.rules` complement app-level agency filtering:
+
+| Path | Behavior |
+| ---- | -------- |
+| `settings/experiment` | Any signed-in user may **read**; only **admin** custom claim may **write** |
+| `reports/{id}` | Signed-in **read**; **create** requires `archived == false` and non-empty `experimentId` string |
+| `reports/{id}` **update** | Signed-in users may update; changing `archived`, `archivedAt`, or `archivedBy` requires **admin** |
+| Other collections | Signed-in read/write (legacy broad rule) |
+
+Bulk archive and experiment config changes must run as an admin user (or via Admin SDK), matching the Cloud Functions in `functions/experiment.js`.
+
+### Cloud Functions
+
+Deploy callable functions (including experiment/archive) after changing `functions/`:
+
+```bash
+firebase deploy --only functions
+```
+
+Experiment callables are implemented in `functions/experiment.js` and re-exported from `functions/index.js` (region `us-central1`).
 
 ### Deployment pipeline
 
@@ -199,20 +249,19 @@ See also the [README – Deploy to Firebase Hosting](https://github.com/engaging
 
 ## Dashboard
 
-pages/index.jsx - dashboard entry point, importing main dashboard (pages/dashboard.jsx)
+`pages/index.js` — entry redirect; authenticated home is `pages/dashboard.jsx`.
 
 | Files |     |
 | ----- | --- |
-| `components/Home.jsx` |  imports dashboard elements: |
-| `components/Headbar.jsx` |  top title bar + search |
-| `components/TagGraph.jsx` |  tagging system. |
-| `components/ReportsSection.jsx` |  list of reports. |
-| `components/Profile.jsx` |  user profile view |
-| `components/Settings.jsx` |  tagging system settings |
-| `components/Navbar.jsx` |  side navbar component  |
+| `components/dashboard/Home.jsx` | Home tab: headbar, graphs, reports list |
+| `components/layout/Headbar.jsx` | Top title bar + search |
+| `components/dashboard/TagGraph.jsx` | Overview vs comparison graph toggle |
+| `components/reports/ReportsSection.jsx` | Reports table, filters, CSV import/export |
+| `components/profile/Profile.jsx` | User profile |
+| `components/admin/Settings.jsx` | Tag systems + **Experiment & archive** (admin) |
+| `components/layout/Navbar.jsx` | Side navigation |
 
-[Graphs](https://github.austin.utexas.edu/o/tmOnCbkSzYuWj7EVbFqg/s/h5B8zKreIfyiUKOT1awO/~/changes/29/technical-documentation/overview/dashboard#graphs) - view report trending topics
-components/ReportsSection.jsx - [reports list](https://github.austin.utexas.edu/o/tmOnCbkSzYuWj7EVbFqg/s/h5B8zKreIfyiUKOT1awO/~/changes/29/technical-documentation/overview/dashboard#report-list).
+See [Graphs](#graphs) for trending-topic charts and `components/reports/ReportsSection.jsx` for the report list.
 
 ### User Profile
 
@@ -221,9 +270,9 @@ Signup, login, logout & reset password.
 | Files |     |
 | ----- | --- |
 | `pages/_app.js` | handles login functionality: |
-| `components/ProtectedRoute.jsx` | login validation |
+| `components/layout/ProtectedRoute.jsx` | login validation |
 | `context/AuthContext.jsx` | authorization validation |
-| `styles/globals.css` | global styles |
+| `styles/globalStyles.js` | shared style tokens |
 
 ### Navigation
 
@@ -233,9 +282,9 @@ Includes Home view, Tagging System, New Report, Profile, Help & Login/Logout.
 | ----- | --- |
 | `pages/dashboard.jsx` | renders side navbar |
 | `components/Navbar.jsx` | imports navbar elements |
-| `components/modals/ConfirmModal.jsx` | confirmation modal for logout |
-| `components/modals/NewReportModal.jsx` | add new report modal |
-| `components/modals/HelpModal.jsx` | dashboard help modal |
+| `components/modals/common/ConfirmModal.jsx` | confirmation modal for logout |
+| `components/modals/reports/NewReportModal.jsx` | add new report modal |
+| `components/modals/common/HelpModal.jsx` | dashboard help modal |
 
 ## Reports
 ### Report List
@@ -251,7 +300,7 @@ Includes Home view, Tagging System, New Report, Profile, Help & Login/Logout.
 	
 ### New Report
 
-components/modals/NewReportModal.jsx - new report modal component. Set new report key, value pairs:
+`components/modals/reports/NewReportModal.jsx` (agency dashboard) and `components/reports/ReportSystem.jsx` (public `/report` flow) create reports with these fields:
 |  key  | value |
 | ----- | ----- |
 | `userID` | user email |
@@ -261,7 +310,7 @@ components/modals/NewReportModal.jsx - new report modal component. Set new repor
 | `secondLink` | user input second link |
 | `images` | user uploaded images |
 | `detail` | report description |
-| `creationDate` | report created date |
+| `createdDate` | report created date (Firestore timestamp) |
 | `isApproved` | ?? |
 | `read` | report viewed or toggled by user |
 | `topic` | report selected label |
@@ -281,16 +330,18 @@ Config document: `settings/experiment`
 | `activeExperimentId` | Cohort used for new reports and default dashboard queries |
 | `experiments` | Array of `{ id, label, startDate?, endDate? }` |
 
-**Operational filter (dashboard, graphs, CSV export):**
+**Operational filters:**
 
-- `archived == false`
-- `experimentId == <activeExperimentId>` for **graphs and metrics**. **Admin reports table** loads all study waves (`allExperiments`); unchecked = non-archived only, checked = archived included too.
+- **Graphs and comparison charts:** `archived == false` and `experimentId == <activeExperimentId>` (via `utils/reports-queries.js`).
+- **Agency report list:** same as graphs, scoped to the user’s agency.
+- **Admin reports table:** all study waves (`allExperiments`); default `archived == false`; **Show archived** includes archived rows.
+- **Admin CSV export:** rows from the current table view (filters + **Show archived**), not the full Firestore collection.
 
 **Admin tooling:** Settings tab → “Experiment & archive” (`components/admin/ExperimentSettings.jsx`).
 
 **Admin user guide:** [Archiving](https://github.com/engagingnewsproject/misinfo-dashboard/wiki/Archiving) — step-by-step archiving and study-wave workflow (non-technical).
 
-**Cloud Functions (region `us-central1`, admin claim required):**
+**Cloud Functions** (implemented in `functions/experiment.js`, exported from `functions/index.js`; region `us-central1`; admin custom claim required):
 
 | Callable | Params | Returns |
 | -------- | ------ | ------- |
@@ -319,7 +370,10 @@ const scraped = await db.collection('reports')
 
 Or invoke `getExperimentMetrics` with a signed-in admin user for the same counts.
 
-**Client helper:** `utils/reports-queries.js` — `fetchExperimentConfig`, `buildActiveReportsQuery`, `newReportExperimentFields`.
+**Client helpers:**
+
+- `utils/reports-queries.js` — `fetchExperimentConfig`, `buildActiveReportsQuery`, `fetchAdminReportsList`, `newReportExperimentFields`
+- `utils/experiment-config.js` — default `activeExperimentId`, cohort cutoffs for backfill (keep in sync with `functions/experiment-config.js`)
 
 Deploy composite indexes from `firestore.indexes.json` before production use.
 
@@ -329,11 +383,11 @@ Each report has specific tags applied. Topic Tags, Source Tags and Labels.
 
 | Files |     |
 | ----- | --- |
-| `components/Settings.jsx` | tagging system entry point| 
-| `components/TagSystem.jsx` | import of tagging modals| 
-| `components/modals/NewTagModal.jsx` | modal for adding new tags| 
-| `components/modals/RenameTagModal.jsx` | modal for renaming existing tags| 
-| `components/modals/ConfirmModal.jsx` | modal for confirming tag changes |
+| `components/admin/Settings.jsx` | tagging system entry point | 
+| `components/analytics/TagSystem.jsx` | import of tagging modals | 
+| `components/modals/NewTagModal.jsx` | modal for adding new tags | 
+| `components/modals/RenameTagModal.jsx` | modal for renaming existing tags | 
+| `components/modals/common/ConfirmModal.jsx` | modal for confirming tag changes |
 
 ## Graphs
 
@@ -345,8 +399,8 @@ Determines graph of trending topics in the format of the selected graph view (ei
 
 | Files |     |
 | ----- | --- |
-| components/Toggle.jsx | Allows user to switch between view of overgraph and comparison graph |
-| components/TagGraph.jsx | gathers the needed information to display either the overview graph or comparison graph |
+| `components/common/Toggle.jsx` | Switch between overview and comparison graph |
+| `components/dashboard/TagGraph.jsx` | Fetches report counts and renders overview or comparison UI |
 
 ### Overview Graph
 
@@ -354,7 +408,7 @@ Pie chart that shows the number of reports for the top three trending topics for
 
 | Files |     |
 | ----- | --- |
-| components/OverviewGraph.jsx | Displays pie charts that show the number of reports for the top three trending topics within the provided timelines. |
+| `components/dashboard/OverviewGraph.jsx` | Pie charts for top trending topics (1 / 3 / 7 days) |
 
 ### Comparison Graph
 
@@ -362,9 +416,9 @@ Line chart that plots the number of reports for the selected topic reports withi
 
 | Files |     |
 | ----- | --- |
-| components/ComparisonGraphSetup.jsx | Modal popups that allow users to select the report topics and date range of which the number of reports should be collected. |
-| components/ComparisonGraphPlotted.jsx | Line graph that displays the plotted number of reports for the selected report topics within the selected date range. |
-| components/ComparisonGraphMenu.jsx | Menu bar that allows users to change parameters for the line chart and refresh the chart with the new selection. |
+| `components/analytics/ComparisonGraphSetup.jsx` | Topic and date-range selection for comparison chart |
+| `components/analytics/ComparisonGraphPlotted.jsx` | Line chart for selected topics and range |
+| `components/analytics/ComparisonGraphMenu.jsx` | Controls to change comparison parameters |
 
 # Components
 
@@ -389,7 +443,7 @@ Allows users to create new reports through popup modal, not a separate page.
 
 Files |
 ------|
- `components/modals/NewReportModal.jsx` |
+ `components/modals/reports/NewReportModal.jsx` |
  
 ## Report Tags
 

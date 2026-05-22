@@ -4,7 +4,7 @@ This guide is for **dashboard admins** who manage study waves (experiments) and 
 
 Agency users do not use these controls. Their home page, graphs, and report list automatically show only **non-archived** reports for the **active experiment** assigned to their agency.
 
-For developers and research scripts, see [technicalDocumentation.md](../../technicalDocumentation.md) (section “Experiment cohorts and archive”).
+For developers and research scripts, see [Technical Documentation](https://github.com/engagingnewsproject/misinfo-dashboard/wiki/Technical-Documentation) (section “Experiment cohorts and archive”).
 
 ---
 
@@ -113,4 +113,4 @@ Graphs on the home page do not include archived data when this box is checked.
 | Hide old reports by date | Settings → Preview → Archive before cutoff |
 | Fix old documents missing fields | Settings → Initialize experiment fields |
 | Include archived in table/export | Home → reports → **Show archived** |
-| Developer / API details | [technicalDocumentation.md](../../technicalDocumentation.md) |
+| Developer / API details | [Technical Documentation](https://github.com/engagingnewsproject/misinfo-dashboard/wiki/Technical-Documentation) |
