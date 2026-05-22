@@ -1,4 +1,3 @@
-# Technical Documentation
 ## Installation
 
 Misinfo Dashboard is a Next.js project bootstrapped with create-next-app.
