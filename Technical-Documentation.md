@@ -283,7 +283,7 @@ Includes Home view, Tagging System, New Report, Profile, Help & Login/Logout.
 | `pages/dashboard.jsx` | renders side navbar |
 | `components/Navbar.jsx` | imports navbar elements |
 | `components/modals/common/ConfirmModal.jsx` | confirmation modal for logout |
-| `components/modals/reports/NewReportModal.jsx` | add new report modal |
+| `components/modals/reports/AgencyReportModal.jsx` | add new report modal |
 | `components/modals/common/HelpModal.jsx` | dashboard help modal |
 
 ## Reports
@@ -300,7 +300,7 @@ Includes Home view, Tagging System, New Report, Profile, Help & Login/Logout.
 	
 ### New Report
 
-`components/modals/reports/NewReportModal.jsx` (agency dashboard) and `components/reports/ReportSystem.jsx` (public `/report` flow) create reports with these fields:
+`components/modals/reports/AgencyReportModal.jsx` (agency dashboard) and `components/reports/ReportSystem.jsx` (public `/report` flow) create reports with these fields:
 |  key  | value |
 | ----- | ----- |
 | `userID` | user email |
@@ -443,7 +443,7 @@ Allows users to create new reports through popup modal, not a separate page.
 
 Files |
 ------|
- `components/modals/reports/NewReportModal.jsx` |
+ `components/modals/reports/AgencyReportModal.jsx` |
  
 ## Report Tags
 
@@ -466,7 +466,7 @@ Files    |          |
 ---------|----------
 `ConfirmModal.jsx` | Used to display a dialog box with an optional message and two buttons, OK and Cancel. It prevents the user from accessing other parts of the page until the box is closed.
 `HelpModal.jsx` | Used to display a dialog box with user documentation.
-`NewReportModal.jsx` | 
+`AgencyReportModal.jsx` | 
 `NewTagModal.jsx` | 
 `RenameTagModal.jsx` |
 `ReportModal.jsx` | 
