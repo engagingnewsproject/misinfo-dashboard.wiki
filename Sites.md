@@ -10,7 +10,7 @@ A deploy is a study site only when both of these are set: `NEXT_PUBLIC_FIXED_REP
 
 The original site, and the one newsrooms use. The nightly pipeline that watches untrustworthy sites imports its reports here, not on the study sites.
 
-- URL: https://truthsleuthlocal--misinfo-5d004.us-central1.hosted.app/login
+- URL: https://truthsleuthlocal--misinfo-5d004.us-central1.hosted.app
 - Host: Firebase App Hosting
 - Firebase project: `misinfo-5d004`
 - Reports go to the newsroom the person picks in their state
@@ -19,7 +19,7 @@ The original site, and the one newsrooms use. The nightly pipeline that watches 
 
 The Prolific copy of Truth Sleuth. Same Firebase project and same database as the live site.
 
-- URL: https://truthsleuth-study.netlify.app/login
+- URL: https://truthsleuth-study.netlify.app
 - Host: Netlify
 - Firebase project: `misinfo-5d004`
 - Reports go to Prolific sample
@@ -30,7 +30,7 @@ The Prolific copy of Truth Sleuth. Same Firebase project and same database as th
 
 The live Caffeine dashboard. People still confirm their email.
 
-- URL: https://caffeine-dashboard.netlify.app/login
+- URL: https://caffeine-dashboard.netlify.app
 - Host: Netlify
 - Firebase project: `caffeine-app-d8cd8`
 - Reports go to Test Agency
@@ -39,7 +39,7 @@ The live Caffeine dashboard. People still confirm their email.
 
 The Prolific copy of Caffeine. Same Firebase project and same database as live Caffeine. It works like Truth Sleuth Study: no confirmation email, and every report goes to Prolific sample.
 
-- URL: https://caffeine-study.netlify.app/dashboard
+- URL: https://caffeine-study.netlify.app
 - Host: Netlify
 - Firebase project: `caffeine-app-d8cd8`
 - Reports go to Prolific sample
