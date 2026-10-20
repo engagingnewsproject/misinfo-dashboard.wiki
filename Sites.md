@@ -2,7 +2,7 @@
 
 One repo deploys four websites. Truth Sleuth and Caffeine each have a live site and a study site. There is no separate Caffeine copy to keep in sync.
 
-A study site is for the Prolific research sample. People there skip the "pick a newsroom" step, and every report goes to the **Prolific sample** agency. They also skip the confirm-your-email step. The live sites still require that email click. Study reports sit in the same database as the matching live app. Find them by the Prolific sample agency.
+A study site is for the Prolific research sample. People there skip the "pick a newsroom" step, and every report goes to the **Prolific sample** agency. They also skip the confirm-your-email step. The live sites still require that email click. Study sign-up asks for a Prolific ID stored separately from the name, leaves the name blank, and does not show the newsroom-contact checkbox. Study reports sit in the same database as the matching live app. Find them by the Prolific sample agency.
 
 A deploy is a study site only when both of these are set: `NEXT_PUBLIC_FIXED_REPORT_AGENCY_ID` and `NEXT_PUBLIC_FIXED_REPORT_AGENCY_NAME`. Live Caffeine always sends reports to Test Agency, but that agency is written into the Caffeine brand file, so live Caffeine is not a study site.
 
