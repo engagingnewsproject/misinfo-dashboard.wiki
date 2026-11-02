@@ -1,3 +1,10 @@
+## Related wiki pages
+
+Prefer these focused guides for day-to-day onboarding; this page remains the longer install / Firebase / Git reference.
+
+- [Architecture](Architecture) · [Sites](Sites) · [Firestore schema](Firestore-Schema) · [Environment](Environment) · [Cloud Functions](Cloud-Functions) · [Testing](Testing)
+- Private study ops: [misinfo-dashboard-ops](https://github.com/engagingnewsproject/misinfo-dashboard-ops)
+
 ## Installation
 
 Misinfo Dashboard is a Next.js project bootstrapped with create-next-app. Canonical setup steps also live in the [README](https://github.com/engagingnewsproject/misinfo-dashboard/blob/main/README.md).

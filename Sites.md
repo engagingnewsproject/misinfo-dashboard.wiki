@@ -1,45 +1,30 @@
 # The four sites
 
-One repo deploys four websites. Truth Sleuth and Caffeine each have a live site and a study site. There is no separate Caffeine copy to keep in sync.
+One public repo ([misinfo-dashboard](https://github.com/engagingnewsproject/misinfo-dashboard)) deploys four websites. Truth Sleuth and Caffeine each have a live site and a study site. There is no separate Caffeine codebase to keep in sync.
 
-A study site is for the Prolific research sample. People there skip the "pick a newsroom" step, and every report goes to the **Prolific sample** agency. They also skip the confirm-your-email step. The live sites still require that email click. Study sign-up asks for a Prolific ID stored separately from the name, leaves the name blank, and does not show the newsroom-contact checkbox. Study reports sit in the same database as the matching live app. Find them by the Prolific sample agency.
+A deploy is a **study** site only when both `NEXT_PUBLIC_FIXED_REPORT_AGENCY_ID` and `NEXT_PUBLIC_FIXED_REPORT_AGENCY_NAME` are set (`brand.isStudyCopy` in `config/brand.js`). Live Caffeine always sends reports to Test Agency from the brand file alone, so it is not a study site.
 
-A deploy is a study site only when both of these are set: `NEXT_PUBLIC_FIXED_REPORT_AGENCY_ID` and `NEXT_PUBLIC_FIXED_REPORT_AGENCY_NAME`. Live Caffeine always sends reports to Test Agency, but that agency is written into the Caffeine brand file, so live Caffeine is not a study site.
+Study deploy setup, agency document ids, and related ops live in the private [misinfo-dashboard-ops](https://github.com/engagingnewsproject/misinfo-dashboard-ops) repo (maintainers only).
+
+| Site | URL | Host | Firebase |
+|------|-----|------|----------|
+| Truth Sleuth (live) | https://truthsleuthlocal--misinfo-5d004.us-central1.hosted.app/login | Firebase App Hosting | `misinfo-5d004` |
+| Truth Sleuth Study | https://truthsleuth-study.netlify.app/login | Netlify | `misinfo-5d004` |
+| Caffeine (live) | https://caffeine-dashboard.netlify.app/login | Netlify | `caffeine-app-d8cd8` |
+| Caffeine Study | https://caffeine-study.netlify.app/login | Netlify | `caffeine-app-d8cd8` |
 
 ## Truth Sleuth (live)
 
-The original site, and the one newsrooms use. The nightly pipeline that watches untrustworthy sites imports its reports here, not on the study sites.
-
-- URL: https://truthsleuthlocal--misinfo-5d004.us-central1.hosted.app
-- Host: Firebase App Hosting
-- Firebase project: `misinfo-5d004`
-- Reports go to the newsroom the person picks in their state
+The original site newsrooms use. The nightly untrustworthy-site pipeline imports reports **here**, not on the study sites.
 
 ## Truth Sleuth Study
 
-The Prolific copy of Truth Sleuth. Same Firebase project and same database as the live site.
-
-- URL: https://truthsleuth-study.netlify.app
-- Host: Netlify
-- Firebase project: `misinfo-5d004`
-- Reports go to Prolific sample
-
-`apphosting.study.yaml` still names an older App Hosting address, `https://truthsleuthstudy--misinfo-5d004.us-central1.hosted.app`. That file is not the public Truth Sleuth Study site.
+Study copy of Truth Sleuth. Same Firebase project and database as the live site. Public site is Netlify; do not treat the legacy App Hosting study URL in `apphosting.study.yaml` as the public study site.
 
 ## Caffeine (live)
 
-The live Caffeine dashboard. People still confirm their email.
-
-- URL: https://caffeine-dashboard.netlify.app
-- Host: Netlify
-- Firebase project: `caffeine-app-d8cd8`
-- Reports go to Test Agency
+Live Caffeine dashboard on Netlify (`caffeine-app-d8cd8`).
 
 ## Caffeine Study
 
-The Prolific copy of Caffeine. Same Firebase project and same database as live Caffeine. It works like Truth Sleuth Study: no confirmation email, and every report goes to Prolific sample.
-
-- URL: https://caffeine-study.netlify.app
-- Host: Netlify
-- Firebase project: `caffeine-app-d8cd8`
-- Reports go to Prolific sample
+Study copy of Caffeine. Same Firebase project and database as live Caffeine.
